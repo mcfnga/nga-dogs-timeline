@@ -32,8 +32,9 @@ h1{font:600 clamp(30px,4.2vw,46px)/1.06 Fraunces,Georgia,serif;letter-spacing:-.
 .figs span{font-size:13px;color:var(--ink2)}
 </style>
 <header class="band" style="padding-bottom:8px">
+  <nav class="nav"><span style="color:var(--ink2)">Dogs in NGA Art</span><a href="about.html">How we found the dogs →</a></nav>
   <h1>Prints carry the dogs for six centuries, until photographs take over after 1950</h1>
-  <p class="lede">Each circle is a National Gallery of Art work that shows a dog, placed at the year it was made. A circle's area is how much of the picture the dog covers; most dogs are small details. Hover or tap a circle for the work.</p>
+  <p class="lede">Each circle is a National Gallery of Art work that shows a dog, placed at the year it was made. A circle's area is how much of the picture the dog covers; most dogs are small details. Hover over a circle for the work, or click it to find the dog.</p>
   <div class="figs" id="figs"></div>
 </header>
 
@@ -107,9 +108,61 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <p id="readout"></p>
     </div>
   </div>
-  <details id="tbl"><summary>Data table: all 2,359 works</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Title</th><th>Artist</th><th>Classification</th><th>Dog covers</th></tr></thead><tbody id="tbody"></tbody></table></div></details>
+  <details id="tbl"><summary>Data table: all 2,359 works</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Title</th><th>Artist</th><th>Classification</th><th>Dog covers</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div></details>
 </section>
 
+<style>
+/* dog viewer */
+.dv{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:12px}
+.dv[hidden]{display:none}
+.dv-back{position:absolute;inset:0;background:rgba(12,12,12,.72);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+.dv.on .dv-back{opacity:1}
+.dv-card{position:relative;background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.45);padding:14px;max-width:calc(100vw - 24px);max-height:calc(100svh - 24px);overflow:auto;
+  transform:translateY(18px) scale(.94);opacity:0;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.dv.on .dv-card{transform:none;opacity:1}
+.dv-x{position:absolute;top:6px;right:8px;z-index:3;width:40px;height:40px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);font:500 24px/1 Inter,sans-serif;cursor:pointer}
+.dv-stage{position:relative;overflow:hidden;border-radius:6px;background:var(--chip);margin:0 auto;touch-action:manipulation}
+.dv-cam{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.dv-cam img{display:block;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity .4s}
+.dv-cam img.on{opacity:1}
+.dv-sharp{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity .5s;pointer-events:none}
+.dv-sharp.on{opacity:1}
+.dv-rings{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transition:opacity .2s}
+.dv-rings.fade{opacity:0}
+.dv-rings rect{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:100;stroke-dashoffset:0;filter:drop-shadow(0 0 2px rgba(0,0,0,.8));opacity:.75}
+.dv-rings rect.on{stroke:#ffd23f;stroke-width:3;opacity:1;animation:dvDraw .7s ease-out both,dvPulse 1.6s .7s ease-in-out 2}
+.dv-stage.noimg{background:repeating-linear-gradient(135deg,var(--chip) 0 10px,var(--bg) 10px 20px);outline:1px solid var(--rule)}
+.dv-stage.noimg .dv-cam{display:none}
+.dv-stage.noimg .dv-rings rect{stroke:var(--ink);filter:none;opacity:1}
+@keyframes dvDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes dvPulse{50%{stroke-width:6;opacity:.7}}
+.dv-found{position:absolute;display:flex;align-items:center;gap:5px;transform:translate(-50%,-100%) scale(.3);opacity:0;pointer-events:none;
+  background:#ffd23f;color:#191919;font:600 13px Inter,sans-serif;padding:5px 10px 5px 8px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35);white-space:nowrap}
+.dv-found.below{transform:translate(-50%,0) scale(.3)}
+.dv-found.on{animation:dvPop .55s cubic-bezier(.2,1.6,.4,1) forwards}
+.dv-found.below.on{animation-name:dvPopB}
+.dv-found svg{animation:dvWag .5s .5s ease-in-out 3}
+@keyframes dvPop{to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
+@keyframes dvPopB{to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes dvWag{50%{transform:rotate(-18deg)}}
+.dv-load{position:absolute;inset:0;display:none;place-items:center;grid-auto-flow:column;gap:8px;align-content:center;justify-content:center}
+.dv-load.on{display:grid}
+.dv-load span{width:10px;height:10px;border-radius:50%;background:var(--ink2);animation:dvBob .9s ease-in-out infinite}
+.dv-load span:nth-child(2){animation-delay:.15s}.dv-load span:nth-child(3){animation-delay:.3s}
+@keyframes dvBob{50%{transform:translateY(-8px);opacity:.4}}
+.dv-info{max-width:min(720px,100%);margin:12px auto 0;padding:0 4px}
+.dv-info h2{font:600 clamp(19px,2.2vw,24px)/1.2 Fraunces,Georgia,serif;margin:0 44px 4px 0}
+.dv-meta{margin:0;font-size:14px}.dv-meta span{color:var(--ink2)}
+.dv-note{margin:8px 0 0;font-size:14px;color:var(--ink)}
+.dv-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.dv-btns button,.dv-btns a{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--rule);background:var(--chip);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.dv-btns button[hidden]{display:none}
+.dv-btns a{border-color:transparent;background:none;font-weight:600;padding-inline:6px}
+.dv-btns button:focus-visible,.dv-btns a:focus-visible,.dv-x:focus-visible{outline:2px solid var(--c0);outline-offset:2px}
+button.find{font:500 12px Inter,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid var(--rule);background:var(--chip);color:var(--ink);cursor:pointer;white-space:nowrap}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;margin-bottom:18px}
+.nav a{color:var(--ink);font-weight:600}
+</style>
 <script>
 {
 const NAMES = ["Prints", "Photographs", "Paintings", "Drawings", "Other"];
@@ -187,7 +240,7 @@ function paint(){
 function showTip(el, pin){
   const d = D[+el.dataset.i], tip = $("tip"), wr = $("wrap").getBoundingClientRect(), b = el.getBoundingClientRect();
   tip.innerHTML = `<b>${esc(d[3])}</b>${esc(d[4])}<br><span class="k">${esc(d[5])} · ${esc(d[8])}</span><br>Dog covers <b style="display:inline">${pct(d[1])}</b> of the picture` +
-    (d[6] ? `<br><span class="k">Not in the museum's description; found by image scan</span>` : "") + (pin ? `<br><a href="${link(d[7])}" target="_blank" rel="noopener">View on nga.gov ↗</a>` : `<br><span class="k">Click for a link</span>`);
+    (d[6] ? `<br><span class="k">Not in the museum's description; found by image scan</span>` : "") + (pin ? `<br><a href="${link(d[7])}" target="_blank" rel="noopener">View on nga.gov ↗</a>` : `<br><span class="k">Click to find the dog</span>`);
   tip.classList.add("on"); tip.classList.toggle("pin", !!pin);
   const tw = tip.offsetWidth, th = tip.offsetHeight; let x = b.left - wr.left + b.width/2 - tw/2, y = b.top - wr.top - th - 10;
   x = Math.max(0, Math.min(x, wr.width - tw)); if (y < 0) y = b.bottom - wr.top + 10;
@@ -197,7 +250,7 @@ function showTip(el, pin){
 function hideTip(){ $("tip").classList.remove("on", "pin"); $("chart").querySelectorAll(".hot").forEach(c => c.classList.remove("hot")); pinned = null; }
 $("chart").addEventListener("pointerover", e => { const el = e.target.closest("circle[data-i]"); if (el && !pinned && !el.classList.contains("dim")) showTip(el, false); });
 $("chart").addEventListener("pointerout", e => { if (!pinned && e.target.closest("circle[data-i]")) hideTip(); });
-$("chart").addEventListener("click", e => { const el = e.target.closest("circle[data-i]"); if (!el || el.classList.contains("dim")) { hideTip(); return; } pinned = el; showTip(el, true); e.stopPropagation(); });
+$("chart").addEventListener("click", e => { const el = e.target.closest("circle[data-i]"); if (!el || el.classList.contains("dim")) { hideTip(); return; } hideTip(); e.stopPropagation(); if (window.openDogViewer) window.openDogViewer(D[+el.dataset.i], el); else { pinned = el; showTip(el, true); } });
 document.addEventListener("click", e => { if (pinned && !e.target.closest("#tip")) hideTip(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
 
@@ -211,7 +264,8 @@ function figures(){
   const pre = D.filter(d => d[0] < 1845), preP = pre.filter(d => d[2] === 0).length, post = D.filter(d => d[0] >= 1950), postPh = post.filter(d => d[2] === 1).length;
   $("readout").textContent = `Before 1845, ${preP} of ${pre.length} works here (${Math.round(100*preP/pre.length)}%) are prints. From 1950 on, ${postPh} of ${post.length} (${Math.round(100*postPh/post.length)}%) are photographs. ` +
     `The biggest circles are dog portraits, led by ${big[4].split(",")[0]}'s ${big[3]} (${big[5]}), where the dog fills ${pct(big[1])} of the frame; the dust of tiny circles is dogs as background detail in crowd scenes, hunts and landscapes.`;
-  $("tbody").innerHTML = D.map(d => `<tr><td class="n">${Math.round(d[0])}</td><td><a href="${link(d[7])}" target="_blank" rel="noopener">${esc(d[3])}</a></td><td>${esc(d[4])}</td><td>${esc(d[8])}</td><td class="n">${pct(d[1])}</td></tr>`).join("");
+  $("tbody").innerHTML = D.map((d, i) => `<tr><td class="n">${Math.round(d[0])}</td><td><a href="${link(d[7])}" target="_blank" rel="noopener">${esc(d[3])}</a></td><td>${esc(d[4])}</td><td>${esc(d[8])}</td><td class="n">${pct(d[1])}</td><td><button class="find" data-i="${i}" type="button">Find the dog</button></td></tr>`).join("");
+  $("tbody").onclick = e => { const b = e.target.closest("button.find"); if (b && window.openDogViewer) window.openDogViewer(D[+b.dataset.i], b); };
 }
 
 fetch("dogs.json").then(r => r.json()).then(data => {
@@ -220,5 +274,6 @@ fetch("dogs.json").then(r => r.json()).then(data => {
 }).catch(() => { $("loadMsg").textContent = "The data file could not be loaded."; });
 }
 </script>
+<script src="viewer.js"></script>
 </body>
 </html>
