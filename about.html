@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How we found the dogs · Dogs in NGA Art</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#ffd23f">
+
 <meta name="description" content="How 2,361 National Gallery of Art works with dogs were found: museum records, two AI vision models, and a person checking every dog by eye.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 Inter,system-
 .band{padding:clamp(22px,3.5vw,48px) max(4vw,16px);max-width:880px;margin:0 auto}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;margin-bottom:22px}
 .nav a{color:var(--ink);font-weight:600}
+.logo{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:600 20px/1 Fraunces,Georgia,serif;letter-spacing:-.01em}.logo:hover .logo-mark{transform:rotate(-8deg)}.logo-mark{flex:none;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
 h1{font:600 clamp(32px,4.6vw,50px)/1.06 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
 h2{font:600 clamp(22px,2.6vw,28px)/1.2 Fraunces,Georgia,serif;margin:46px 0 10px}
 h3{font:600 17px/1.3 Inter,sans-serif;margin:24px 0 4px}
@@ -53,7 +60,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 </head>
 <body>
 <main class="band">
-  <nav class="nav"><a href="index.html">← Back to the timeline</a><span class="k">Dogs in NGA Art</span></nav>
+  <nav class="nav"><a class="logo" href="./" aria-label="Dogs in NGA Art, home"><svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true" class="logo-mark"><circle cx="32" cy="32" r="31" fill="#ffd23f"/><g fill="#191919"><path d="M13 31 Q13 26.5 18 26.5 L37 26.5 Q40.5 26.5 41.5 23 L43.2 16.5 Q44.2 13 48 13 Q51.3 13 52.4 16 L53 18 L58.2 18.6 Q60.6 19 60.6 21.4 Q60.6 24.4 57.8 24.4 L52.2 24.6 Q48.6 24.8 47.4 28.4 L46.6 33.6 Q46 38 41.6 38 L18 38 Q13 38 13 33.6 Z"/><rect x="16.2" y="34" width="4.6" height="15" rx="2"/><rect x="22.6" y="34" width="4.6" height="14" rx="2"/><rect x="36" y="34" width="4.6" height="14" rx="2"/><rect x="42" y="33" width="4.6" height="16" rx="2"/><path d="M44.6 15.6 Q41.4 16.4 41.2 21.6 Q41 26.4 43.4 27.4 Q45.6 26.6 46 22 Z"/><path d="M14.6 29.6 Q8.6 25.4 9.8 16.8" stroke="#191919" stroke-width="3.6" fill="none" stroke-linecap="round"/></g><circle cx="49.6" cy="17.6" r="1.3" fill="#ffd23f"/></svg>
+<span>Dogs in NGA Art</span></a><a href="index.html">← Back to the timeline</a></nav>
 
   <h1>How we found the dogs</h1>
   <p class="lede">Museum records say what a picture is about, not everything that's in it. A dog trotting through a crowd scene or curled under a table often goes unmentioned. To find them, we combined the museum's own records, two AI vision models and, most importantly, a person who looked at every dog.</p>
