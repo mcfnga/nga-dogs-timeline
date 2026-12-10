@@ -34,7 +34,7 @@ h1{font:600 clamp(30px,4.2vw,46px)/1.06 Fraunces,Georgia,serif;letter-spacing:-.
 <header class="band" style="padding-bottom:8px">
   <nav class="nav"><span style="color:var(--ink2)">Dogs in NGA Art</span><a href="about.html">How we found the dogs →</a></nav>
   <h1>Prints carry the dogs for six centuries, until photographs take over after 1950</h1>
-  <p class="lede">Each circle is a National Gallery of Art work that shows a dog, placed at the year it was made. A circle's area is how much of the picture the dog covers; most dogs are small details. Hover over a circle for the work, or click it to find the dog.</p>
+  <p class="lede">Each circle is a National Gallery of Art work that shows a dog, placed at the year it was made. A circle's area is how much of the picture the dog covers; most dogs are small details. Hover over a circle for the work, or click or tap it to find the dog.</p>
   <div class="figs" id="figs"></div>
 </header>
 
@@ -49,13 +49,44 @@ h1{font:600 clamp(30px,4.2vw,46px)/1.06 Fraunces,Georgia,serif;letter-spacing:-.
 .sizes div{display:flex;flex-direction:column;align-items:center;gap:4px}
 .sizes svg{display:block}
 .ctl{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-top:14px}
-.ctl label{font-size:14px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.ctl label{font-size:14px;color:var(--ink2);display:flex;gap:6px;align-items:center;min-height:32px}
+.find-row{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px;align-items:stretch}
+.srch{position:relative;flex:1 1 280px;max-width:460px;display:flex;align-items:center;border:1px solid var(--rule);border-radius:999px;background:var(--bg);padding:0 14px;gap:8px;color:var(--ink2)}
+.srch:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.srch input{flex:1;border:0;background:none;color:var(--ink);font:400 16px Inter,sans-serif;min-height:46px;outline:none}
+.srch ul{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;list-style:none;margin:0;padding:6px;background:var(--bg);border:1px solid var(--rule);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);max-height:min(60vh,420px);overflow:auto}
+.srch li{padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1.35;color:var(--ink)}
+.srch li span{display:block;color:var(--ink2);font-size:13px}
+.srch li[aria-selected="true"],.srch li:hover{background:var(--chip)}
+.srch li.none{cursor:default;color:var(--ink2)}
+.srch li.none:hover{background:none}
+.srch mark{background:#ffd23f;color:#191919;border-radius:2px}
+.rand{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:#ffd23f;color:#191919;font:600 15px Inter,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15);transition:transform .15s}
+.rand:hover{transform:translateY(-1px)}.rand:active{transform:translateY(1px)}
+.rand:hover svg{animation:dvWag .5s ease-in-out 2}
+.rand:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.skel{position:relative;height:clamp(320px,48vw,620px);border-radius:10px;overflow:hidden;background:radial-gradient(circle,var(--rule) 3px,transparent 4px) 0 0/22px 22px}
+.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--bg) 50%,transparent);opacity:.7;animation:skel 1.4s linear infinite;transform:translateX(-100%)}
+.skel p{position:absolute;inset:0;margin:0;display:grid;place-items:center;font-size:15px;color:var(--ink2);z-index:1}
+@keyframes skel{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion: reduce){.skel::after{animation:none}}
+#chart:focus{outline:none}
+#chart:focus-visible{outline:2px dashed var(--ink2);outline-offset:6px;border-radius:4px}
 @media(max-width:760px){.sizes{margin-left:0}}
 </style>
 <section class="band" style="padding-block:8px 0">
+  <div class="find-row">
+    <div class="srch" role="search">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Search a title or artist" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qList" aria-autocomplete="list" aria-label="Search works by title or artist">
+      <ul id="qList" role="listbox" hidden></ul>
+    </div>
+    <button id="rand" type="button" class="rand"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="currentColor"><ellipse cx="12" cy="16.2" rx="5.2" ry="4.4"/><ellipse cx="5.6" cy="10.4" rx="2.2" ry="2.8"/><ellipse cx="9.6" cy="6.4" rx="2.2" ry="2.9"/><ellipse cx="14.4" cy="6.4" rx="2.2" ry="2.9"/><ellipse cx="18.4" cy="10.4" rx="2.2" ry="2.8"/></g></svg>Show me a dog</button>
+  </div>
   <div class="legend" id="legend" aria-label="Classification filter"></div>
   <div class="ctl">
     <label><input type="checkbox" id="onlyScan"> Only dogs the museum's descriptions don't mention</label>
+    <label><input type="checkbox" id="onlySmall"> Only small dogs (under 2% of the picture)</label>
     <div class="sizes" id="sizes" aria-label="Circle size key"></div>
   </div>
 </section>
@@ -63,6 +94,7 @@ h1{font:600 clamp(30px,4.2vw,46px)/1.06 Fraunces,Georgia,serif;letter-spacing:-.
 <style>
 .wrap{position:relative;margin-top:10px}
 #chart{display:block;width:100%;overflow:visible}
+#chart:not([height]){height:0}
 #chart text{font:12px Inter,sans-serif;fill:var(--ink2)}
 #chart .ann{font-size:13px;fill:var(--ink)}
 #chart circle{cursor:pointer;transition:opacity .2s}
@@ -77,10 +109,10 @@ h1{font:600 clamp(30px,4.2vw,46px)/1.06 Fraunces,Georgia,serif;letter-spacing:-.
 </style>
 <section class="band" style="padding-top:4px">
   <div class="wrap" id="wrap">
-    <svg id="chart" role="img" aria-label="Beeswarm timeline of dog artworks by year made"></svg>
+    <svg id="chart" tabindex="0" role="application" aria-roledescription="timeline" aria-label="Timeline of dog artworks by year made. Use the left and right arrow keys to move between works, Enter to find the dog."></svg>
     <div class="tip" id="tip" role="status"></div>
   </div>
-  <p id="loadMsg" style="color:var(--ink2)">Loading 2,359 works…</p>
+  <div class="skel" id="loadMsg"><p>Loading 2,359 works…</p></div>
 </section>
 
 <style>
@@ -159,6 +191,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dv-btns button[hidden]{display:none}
 .dv-btns a{border-color:transparent;background:none;font-weight:600;padding-inline:6px}
 .dv-btns button:focus-visible,.dv-btns a:focus-visible,.dv-x:focus-visible{outline:2px solid var(--c0);outline-offset:2px}
+.dv-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:min(720px,100%);margin:10px auto 0;padding:0 4px}
+.dv-nav button{min-height:44px;min-width:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.dv-nav button:disabled{opacity:.3;cursor:default}
+.dv-nav button:focus-visible{outline:2px solid var(--c0);outline-offset:2px}
+#dvPos{font-size:13px;color:var(--ink2);text-align:center}
+@media(max-width:420px){.dv-nav button span{display:none}}
 button.find{font:500 12px Inter,sans-serif;padding:4px 10px;border-radius:999px;border:1px solid var(--rule);background:var(--chip);color:var(--ink);cursor:pointer;white-space:nowrap}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;margin-bottom:18px}
 .nav a{color:var(--ink);font-weight:600}
@@ -171,7 +209,11 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const pct = s => s < 0.001 ? "under 0.1%" : (s < 0.01 ? (100*s).toFixed(2) : (100*s).toFixed(1)) + "%";
 const link = id => `https://www.nga.gov/collection/art-object-page.${id}.html`;
-let D = [], on = [1,1,1,1,1], onlyScan = false, nodes = [], pinned = null;
+let D = [], on = [1,1,1,1,1], onlyScan = false, onlySmall = false, nodes = [];
+// plain-language size of the dog
+const sizeWord = s => s < 0.005 ? "Tiny dog" : s < 0.02 ? "Small dog" : s < 0.15 ? "Medium-size dog" : "Big dog";
+const pctF = s => s < 0.001 ? "under 0.1%" : s < 0.1 ? (100*s).toFixed(1) + "%" : Math.round(100*s) + "%";
+window.dogSize = s => `${sizeWord(s)}: ${pctF(s)} of the picture`;
 
 // circle area proportional to the dog's share of the picture; floor keeps the tiniest visible
 const RMAX = () => Math.max(8, Math.min(13, $("wrap").clientWidth / 95));
@@ -188,6 +230,7 @@ function legend(){
 }
 $("legend").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; const i = +b.dataset.i; on[i] = on[i] ? 0 : 1; if (!on.some(Boolean)) on = [1,1,1,1,1]; legend(); paint(); });
 $("onlyScan").addEventListener("change", e => { onlyScan = e.target.checked; paint(); });
+$("onlySmall").addEventListener("change", e => { onlySmall = e.target.checked; paint(); });
 
 // beeswarm: largest circles placed first, each at the free y nearest the axis
 function layout(W){
@@ -219,6 +262,7 @@ function draw(){
   s += `<line x1="${X(1420)}" x2="${X(2030)}" y1="${mid}" y2="${mid}" stroke="var(--rule)"/>`;
   const ax = X(1839);
   s += `<line x1="${ax}" x2="${ax}" y1="${top - 22}" y2="${H - 26}" stroke="var(--ink2)" stroke-dasharray="3 4"/><text class="ann" x="${ax - 6}" y="${top - 12}" text-anchor="end">Photography is invented, 1839</text>`;
+  pts.forEach(p => { p.cx = p.x; p.cy = mid + p.y; });
   nodes = pts.sort((a, b) => a.i - b.i).map(p => p);
   s += pts.map(p => { const c = p.d[2], fill = c === 4 ? "none" : `var(--c${c})`, stroke = c === 4 ? "var(--c4)" : "var(--bg)";
     return `<circle data-i="${p.i}" cx="${p.x.toFixed(1)}" cy="${(mid + p.y).toFixed(1)}" r="${p.r.toFixed(2)}" fill="${fill}" stroke="${stroke}" stroke-width="${c === 4 ? 1.6 : 0.8}"/>`; }).join("");
@@ -233,26 +277,95 @@ function draw(){
   paint(); sizeKey();
 }
 function paint(){
-  $("chart").querySelectorAll("circle[data-i]").forEach(el => { const d = D[+el.dataset.i]; el.classList.toggle("dim", !on[d[2]] || (onlyScan && !d[6])); });
+  $("chart").querySelectorAll("circle[data-i]").forEach(el => { const d = D[+el.dataset.i]; el.classList.toggle("dim", !visible(+el.dataset.i)); });
 }
 
-// tooltip: hover shows, click/tap pins (with a link), Escape or click elsewhere unpins
-function showTip(el, pin){
+// ---- picking: the nearest visible circle within reach of the pointer (a fingertip on touch screens)
+const visible = i => { const d = D[i]; return !!on[d[2]] && (!onlyScan || d[6]) && (!onlySmall || d[1] < 0.02); };
+function nearest(ev, reach){
+  const r = $("chart").getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let best = null, bd = Infinity;
+  for (const p of nodes) { if (!visible(p.i)) continue;
+    const dd = Math.hypot(p.cx - x, p.cy - y) - p.r; if (dd < bd) { bd = dd; best = p; } }
+  return bd <= reach ? best : null;
+}
+const circleOf = i => $("chart").querySelector(`circle[data-i="${i}"]`);
+function showTip(el){
   const d = D[+el.dataset.i], tip = $("tip"), wr = $("wrap").getBoundingClientRect(), b = el.getBoundingClientRect();
-  tip.innerHTML = `<b>${esc(d[3])}</b>${esc(d[4])}<br><span class="k">${esc(d[5])} · ${esc(d[8])}</span><br>Dog covers <b style="display:inline">${pct(d[1])}</b> of the picture` +
-    (d[6] ? `<br><span class="k">Not in the museum's description; found by image scan</span>` : "") + (pin ? `<br><a href="${link(d[7])}" target="_blank" rel="noopener">View on nga.gov ↗</a>` : `<br><span class="k">Click to find the dog</span>`);
-  tip.classList.add("on"); tip.classList.toggle("pin", !!pin);
+  tip.innerHTML = `<b>${esc(d[3])}</b>${esc(d[4])}<br><span class="k">${esc(d[5])} · ${esc(d[8])}</span><br>${sizeWord(d[1])}: <b style="display:inline">${pctF(d[1])}</b> of the picture` +
+    (d[6] ? `<br><span class="k">Not in the museum's description; found by image scan</span>` : "") + `<br><span class="k">${matchMedia("(hover: hover)").matches ? "Click" : "Tap"} to find the dog</span>`;
+  tip.classList.add("on");
   const tw = tip.offsetWidth, th = tip.offsetHeight; let x = b.left - wr.left + b.width/2 - tw/2, y = b.top - wr.top - th - 10;
   x = Math.max(0, Math.min(x, wr.width - tw)); if (y < 0) y = b.bottom - wr.top + 10;
   tip.style.left = x + "px"; tip.style.top = y + "px";
   $("chart").querySelectorAll(".hot").forEach(c => c.classList.remove("hot")); el.classList.add("hot");
 }
-function hideTip(){ $("tip").classList.remove("on", "pin"); $("chart").querySelectorAll(".hot").forEach(c => c.classList.remove("hot")); pinned = null; }
-$("chart").addEventListener("pointerover", e => { const el = e.target.closest("circle[data-i]"); if (el && !pinned && !el.classList.contains("dim")) showTip(el, false); });
-$("chart").addEventListener("pointerout", e => { if (!pinned && e.target.closest("circle[data-i]")) hideTip(); });
-$("chart").addEventListener("click", e => { const el = e.target.closest("circle[data-i]"); if (!el || el.classList.contains("dim")) { hideTip(); return; } hideTip(); e.stopPropagation(); if (window.openDogViewer) window.openDogViewer(D[+el.dataset.i], el); else { pinned = el; showTip(el, true); } });
-document.addEventListener("click", e => { if (pinned && !e.target.closest("#tip")) hideTip(); });
+function hideTip(){ $("tip").classList.remove("on"); $("chart").querySelectorAll(".hot").forEach(c => c.classList.remove("hot")); }
+function openWork(i, from){ hideTip(); if (window.openDogViewer) window.openDogViewer(D[i], from || circleOf(i)); }
+let hoverI = -1, kbd = -1;
+$("chart").addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  const p = nearest(e, 6); const i = p ? p.i : -1;
+  if (i === hoverI) return; hoverI = i;
+  $("chart").style.cursor = p ? "pointer" : "default";
+  if (p) showTip(circleOf(i)); else hideTip();
+});
+$("chart").addEventListener("pointerleave", () => { hoverI = -1; hideTip(); });
+$("chart").addEventListener("click", e => {
+  const touch = e.pointerType === "touch" || e.pointerType === "pen" || (!e.pointerType && matchMedia("(pointer: coarse)").matches);
+  const p = nearest(e, touch ? 22 : 6);
+  if (!p) { hideTip(); return; }
+  const el = circleOf(p.i); kbd = p.i;
+  if (touch) { showTip(el); el.classList.add("hot"); setTimeout(() => openWork(p.i, el), 260); }   // show which work was picked, then open
+  else openWork(p.i, el);
+});
+// keyboard: arrows move through the works in date order, Enter opens
+function order(){ return nodes.filter(p => visible(p.i)).sort((a, b) => a.d[0] - b.d[0] || a.cy - b.cy).map(p => p.i); }
+window.dogOrder = order;
+$("chart").addEventListener("keydown", e => {
+  const keys = {ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: "first", End: "last"};
+  if (e.key in keys) {
+    e.preventDefault(); const o = order(); if (!o.length) return;
+    let k = o.indexOf(kbd); const st = keys[e.key];
+    k = st === "first" ? 0 : st === "last" ? o.length - 1 : (k < 0 ? 0 : Math.max(0, Math.min(o.length - 1, k + st * (e.shiftKey ? 10 : 1))));
+    kbd = o[k]; const el = circleOf(kbd); showTip(el);
+    const b = el.getBoundingClientRect(); if (b.top < 80 || b.bottom > innerHeight - 40) el.scrollIntoView({block: "center", behavior: "smooth"});
+  } else if ((e.key === "Enter" || e.key === " ") && kbd >= 0) { e.preventDefault(); openWork(kbd); }
+  else if (e.key === "Escape") hideTip();
+});
+$("chart").addEventListener("focus", () => { if (kbd < 0 || !visible(kbd)) { const o = order(); kbd = o.length ? o[0] : -1; } if (kbd >= 0) showTip(circleOf(kbd)); });
+$("chart").addEventListener("blur", hideTip);
 document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
+
+// ---- search and "Show me a dog"
+const fold = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+let hits = [], sel = -1;
+function mark(t, words){ let h = esc(t); words.forEach(w => { if (!w) return; const f = fold(t), j = f.indexOf(w); if (j >= 0) { const raw = t.slice(j, j + w.length); h = h.replace(esc(raw), `<mark>${esc(raw)}</mark>`); } }); return h; }
+function runSearch(){
+  const q = fold($("q").value.trim()), list = $("qList");
+  if (!q) { list.hidden = true; $("q").setAttribute("aria-expanded", "false"); return; }
+  const words = q.split(/\s+/);
+  hits = D.map((d, i) => i).filter(i => { const t = D[i].fold || (D[i].fold = fold(D[i][3] + " " + D[i][4])); return words.every(w => t.includes(w)); });
+  hits.sort((a, b) => D[a][0] - D[b][0]); sel = -1;
+  list.innerHTML = hits.length ? hits.slice(0, 40).map((i, k) => `<li role="option" id="qo${k}" data-i="${i}" aria-selected="false">${mark(D[i][3], words)}<span>${mark(D[i][4], words)} · ${esc(D[i][5])}</span></li>`).join("") +
+    (hits.length > 40 ? `<li class="none">${hits.length - 40} more: add another word to narrow it down</li>` : "")
+    : `<li class="none">No works match “${esc($("q").value.trim())}”</li>`;
+  list.hidden = false; $("q").setAttribute("aria-expanded", "true");
+}
+function pick(i){ $("qList").hidden = true; $("q").setAttribute("aria-expanded", "false"); kbd = i; openWork(i, $("q")); }
+$("q").addEventListener("input", runSearch);
+$("q").addEventListener("keydown", e => {
+  const opts = [...$("qList").querySelectorAll("li[data-i]")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (!opts.length) return; e.preventDefault();
+    sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+    opts.forEach((o, k) => o.setAttribute("aria-selected", k === sel)); opts[sel].scrollIntoView({block: "nearest"}); $("q").setAttribute("aria-activedescendant", opts[sel].id); }
+  else if (e.key === "Enter") { const o = opts[sel >= 0 ? sel : 0]; if (o) { e.preventDefault(); pick(+o.dataset.i); } }
+  else if (e.key === "Escape") { $("qList").hidden = true; $("q").setAttribute("aria-expanded", "false"); }
+});
+$("qList").addEventListener("click", e => { const o = e.target.closest("li[data-i]"); if (o) pick(+o.dataset.i); });
+document.addEventListener("click", e => { if (!e.target.closest(".srch")) { $("qList").hidden = true; $("q").setAttribute("aria-expanded", "false"); } });
+$("q").addEventListener("focus", () => { if ($("q").value.trim()) runSearch(); });
+$("rand").addEventListener("click", () => { const o = order(); if (!o.length) return; const i = o[Math.floor(Math.random() * o.length)]; kbd = i; openWork(i, $("rand")); });
 
 function figures(){
   const s = D.map(d => d[1]).sort((a, b) => a - b), med = s[Math.floor(s.length / 2)];
@@ -264,14 +377,15 @@ function figures(){
   const pre = D.filter(d => d[0] < 1845), preP = pre.filter(d => d[2] === 0).length, post = D.filter(d => d[0] >= 1950), postPh = post.filter(d => d[2] === 1).length;
   $("readout").textContent = `Before 1845, ${preP} of ${pre.length} works here (${Math.round(100*preP/pre.length)}%) are prints. From 1950 on, ${postPh} of ${post.length} (${Math.round(100*postPh/post.length)}%) are photographs. ` +
     `The biggest circles are dog portraits, led by ${big[4].split(",")[0]}'s ${big[3]} (${big[5]}), where the dog fills ${pct(big[1])} of the frame; the dust of tiny circles is dogs as background detail in crowd scenes, hunts and landscapes.`;
-  $("tbody").innerHTML = D.map((d, i) => `<tr><td class="n">${Math.round(d[0])}</td><td><a href="${link(d[7])}" target="_blank" rel="noopener">${esc(d[3])}</a></td><td>${esc(d[4])}</td><td>${esc(d[8])}</td><td class="n">${pct(d[1])}</td><td><button class="find" data-i="${i}" type="button">Find the dog</button></td></tr>`).join("");
-  $("tbody").onclick = e => { const b = e.target.closest("button.find"); if (b && window.openDogViewer) window.openDogViewer(D[+b.dataset.i], b); };
+  $("tbody").innerHTML = D.map((d, i) => `<tr><td class="n">${Math.round(d[0])}</td><td><a href="${link(d[7])}" target="_blank" rel="noopener">${esc(d[3])}</a></td><td>${esc(d[4])}</td><td>${esc(d[8])}</td><td class="n">${pctF(d[1])}</td><td><button class="find" data-i="${i}" type="button">Find the dog</button></td></tr>`).join("");
+  $("tbody").onclick = e => { const b = e.target.closest("button.find"); if (b) openWork(+b.dataset.i, b); };
 }
 
 fetch("dogs.json").then(r => r.json()).then(data => {
-  D = data; SMAX = Math.max(...D.map(d => d[1])); $("loadMsg").remove(); legend(); figures(); draw();
+  D = data; D.forEach((d, i) => d.idx = i); window.DOGS = D; window.dogVisible = visible; SMAX = Math.max(...D.map(d => d[1])); $("loadMsg").remove(); legend(); figures(); draw();
+  if (window.dogOpenFromHash) window.dogOpenFromHash();
   const ro = new ResizeObserver(() => { clearTimeout(ro.t); ro.t = setTimeout(draw, 120); }); ro.observe($("wrap"));
-}).catch(() => { $("loadMsg").textContent = "The data file could not be loaded."; });
+}).catch(() => { $("loadMsg").innerHTML = "<p>The data file could not be loaded. Try refreshing the page.</p>"; $("loadMsg").style.animation = "none"; });
 }
 </script>
 <script src="viewer.js"></script>

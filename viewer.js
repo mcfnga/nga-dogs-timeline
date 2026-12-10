@@ -27,6 +27,11 @@
         <div class="dv-found" id="dvFound">${PAW}<span>Found it!</span></div>
         <div class="dv-load" id="dvLoad"><span></span><span></span><span></span></div>
       </div>
+      <div class="dv-nav">
+        <button id="dvPrevW" type="button" aria-label="Earlier work">‹ <span>Earlier</span></button>
+        <span id="dvPos" aria-live="polite"></span>
+        <button id="dvNextW" type="button" aria-label="Later work"><span>Later</span> ›</button>
+      </div>
       <div class="dv-info">
         <h2 id="dvTitle"></h2>
         <p class="dv-meta" id="dvMeta"></p>
@@ -34,6 +39,7 @@
         <div class="dv-btns" id="dvBtns">
           <button id="dvWhole" type="button">Whole picture</button>
           <button id="dvNext" type="button">Next dog →</button>
+          <button id="dvShare" type="button">Share</button>
           <a id="dvLink" target="_blank" rel="noopener">View on nga.gov ↗</a>
         </div>
       </div>
@@ -114,16 +120,35 @@
     };
     // note under the picture
     const n = cur[10].length;
+    const sz = window.dogSize ? window.dogSize(area(b)) : `It covers ${pct(area(b))} of the picture`;
     $("dvNote").innerHTML = opts.whole ? (n > 1 ? `${n} dogs in this picture.` : "The whole picture.")
-      : big ? `This dog fills ${pct(area(b))} of the picture, so there's nothing to zoom: it's right there.`
-      : `${n > 1 ? `Dog ${i+1} of ${n}. ` : ""}It covers ${pct(area(b))} of the picture.`;
+      : big ? `${sz}. No need to zoom: it's right there.`
+      : `${n > 1 ? `Dog ${i+1} of ${n}. ` : ""}${sz}.`;
     $("dvWhole").textContent = opts.whole ? "Find the dog" : "Whole picture";
     $("dvWhole").dataset.whole = opts.whole ? "1" : "";
     $("dvNext").hidden = n < 2;
     $("dvWhole").hidden = !zoomed && !opts.whole && n < 2;
   }
-  function open(d, opener){
-    cur = d; k = 0; lastFocus = opener || document.activeElement;
+  function neighbours(){
+    // earlier and later works among those shown on the timeline, in date order
+    const o = window.dogOrder ? window.dogOrder() : [], D = window.DOGS || [];
+    let j = o.indexOf(cur.idx);
+    if (j < 0) { j = o.findIndex(i => D[i][0] > cur[0]); j = j < 0 ? o.length : j; return {o, prev: o[j-1], next: o[j], pos: null}; }
+    return {o, prev: o[j-1], next: o[j+1], pos: j + 1};
+  }
+  function navState(){
+    const n = neighbours(), D = window.DOGS || [];
+    $("dvPrevW").disabled = n.prev == null; $("dvNextW").disabled = n.next == null;
+    $("dvPrevW").dataset.i = n.prev ?? ""; $("dvNextW").dataset.i = n.next ?? "";
+    $("dvPos").textContent = n.pos ? `${n.pos.toLocaleString()} of ${n.o.length.toLocaleString()}, by date` : "Not in the current filter";
+  }
+  function go(dir){ const b = $(dir < 0 ? "dvPrevW" : "dvNextW"); if (!b.disabled && b.dataset.i !== "") open(window.DOGS[+b.dataset.i], null, dir); }
+  function setHash(id){ try { history.replaceState(null, "", id ? `#work-${id}` : location.pathname + location.search); } catch (e) {} }
+  function open(d, opener, dir){
+    const wasOpen = !root.hidden;
+    cur = d; k = 0; if (!wasOpen) lastFocus = opener || document.activeElement;
+    setHash(d[7]); navState();
+    if (wasOpen && dir && !reduce.matches) { const c = root.querySelector(".dv-card"); c.animate([{transform: `translateX(${dir * 28}px)`, opacity: .35}, {transform: "none", opacity: 1}], {duration: 320, easing: "cubic-bezier(.2,1,.4,1)"}); }
     root.hidden = false; document.documentElement.style.overflow = "hidden";
     requestAnimationFrame(() => root.classList.add("on"));
     $("dvTitle").textContent = d[3];
@@ -152,10 +177,10 @@
       img.src = `${IIIF}${d[9]}/full/!${MAXPX},${MAXPX}/0/default.jpg`;
       $("dvNote").textContent = "Sniffing out the dog…"; $("dvNext").hidden = true;
     }
-    setTimeout(() => root.querySelector(".dv-x").focus(), 50);
+    if (!wasOpen) setTimeout(() => root.querySelector(".dv-x").focus(), 50);
   }
   function close(){
-    token++; if (anim) anim.cancel();
+    token++; if (anim) anim.cancel(); setHash(null);
     root.classList.remove("on"); document.documentElement.style.overflow = "";
     setTimeout(() => { root.hidden = true; img.removeAttribute("src"); sharp.removeAttribute("src"); }, 200);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -164,7 +189,10 @@
   document.addEventListener("keydown", e => {
     if (root.hidden) return;
     if (e.key === "Escape") close();
-    if (e.key === "ArrowRight" && !$("dvNext").hidden) $("dvNext").click();
+    if (e.target.closest && e.target.closest("input")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+    if ((e.key === "n" || e.key === "N") && !$("dvNext").hidden) $("dvNext").click();
     if (e.key === "Tab") { // keep focus in the dialog
       const f = [...root.querySelectorAll("button:not([hidden]),a[href]")]; const a = f[0], z = f[f.length-1];
       if (e.shiftKey && document.activeElement === a) { z.focus(); e.preventDefault(); }
@@ -174,5 +202,28 @@
   $("dvNext").addEventListener("click", () => { k = (k + 1) % cur[10].length; frame(k); });
   $("dvWhole").addEventListener("click", e => { frame(k, {whole: !e.currentTarget.dataset.whole}); });
   addEventListener("resize", () => { if (!root.hidden && cur && cur[9]) frame(k, {instant: true, whole: !!$("dvWhole").dataset.whole}); });
+  $("dvPrevW").addEventListener("click", () => go(-1));
+  $("dvNextW").addEventListener("click", () => go(1));
+  // swipe left or right on the picture to move between works
+  let sx = null, sy = 0, st = 0;
+  stage.addEventListener("touchstart", e => { if (e.touches.length !== 1) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, {passive: true});
+  stage.addEventListener("touchend", e => {
+    if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy) && Date.now() - st < 700) go(dx < 0 ? 1 : -1);
+  });
+  $("dvShare").addEventListener("click", async () => {
+    const url = location.href, title = cur[3];
+    try {
+      if (navigator.share) { await navigator.share({title: `${title} · Dogs in NGA Art`, text: "Find the dog in this artwork", url}); return; }
+      await navigator.clipboard.writeText(url); $("dvShare").textContent = "Link copied";
+    } catch (e) { if (e && e.name === "AbortError") return; $("dvShare").textContent = "Copy the address bar"; }
+    setTimeout(() => { $("dvShare").textContent = "Share"; }, 2200);
+  });
+  // a shared link (#work-<object id>) opens that work
+  window.dogOpenFromHash = () => {
+    const m = location.hash.match(/^#work-(\d+)$/); if (!m || !window.DOGS) return;
+    const d = window.DOGS.find(r => String(r[7]) === m[1]); if (d) open(d, document.body);
+  };
+  addEventListener("hashchange", () => { if (/^#work-\d+$/.test(location.hash) && (!cur || location.hash !== `#work-${cur[7]}` || root.hidden)) window.dogOpenFromHash(); });
   window.openDogViewer = open;
 })();
