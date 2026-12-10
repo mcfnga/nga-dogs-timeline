@@ -1,11 +1,12 @@
 /* Dog viewer: click a circle → the artwork opens, then the camera swoops in on the dog.
    Row format (dogs.json): [year, share, class, title, artist, date, scanOnly, objectId, classification,
-                            openAccessUuid | "", boxes [[x0,y0,x1,y1] fractions, largest first], width/height] */
+                            imageUuid, boxes [[x0,y0,x1,y1] fractions, largest first], width/height] */
 (() => {
   const IIIF = "https://api.nga.gov/iiif/";
   const LARGE = 0.15;          // dogs covering this much of the picture or more are shown without zooming
   const FILL = 0.5;            // zoomed dog fills about half the frame
   const MAXZ = 14;
+  const MAXPX = 900;         // NGA images are requested at no more than 900 pixels on the long side
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   const pct = s => s < 0.001 ? "under 0.1%" : (s < 0.01 ? (100*s).toFixed(2) : (100*s).toFixed(1)) + "%";
@@ -85,7 +86,7 @@
     // after zooming, swap in a full-resolution crop of just the visible region
     const x = -v.tx / (v.s*S.w), y = -v.ty / (v.s*S.h), w = 1 / v.s, h = 1 / v.s;
     if (v.s < 1.6) return;
-    const px = Math.min(1600, Math.round(S.w * (devicePixelRatio || 1))), py = Math.min(1600, Math.round(S.h * (devicePixelRatio || 1)));
+    const px = Math.min(MAXPX, Math.round(S.w * (devicePixelRatio || 1))), py = Math.min(MAXPX, Math.round(S.h * (devicePixelRatio || 1)));
     const f = n => Math.max(0, Math.min(100, n * 100)).toFixed(3);
     const u = `${IIIF}${cur[9]}/pct:${f(x)},${f(y)},${f(w)},${f(h)}/!${px},${py}/0/default.jpg`;
     const im = new Image(); im.onload = () => { if (t !== token || !zoomed) return; sharp.src = u; sharp.classList.add("on"); }; im.src = u;
@@ -132,11 +133,11 @@
     const S = size(), t = ++token;
     stage.classList.toggle("noimg", !d[9]);
     if (!d[9]) {
-      // no open-access image: show a map of where the dogs are instead
+      // no image: show a map of where the dogs are instead
       img.removeAttribute("src"); $("dvLoad").classList.remove("on");
       $("dvBtns").querySelector("#dvWhole").hidden = true;
       drawRings({s: 1, tx: 0, ty: 0}, S, null); rings.classList.remove("fade");
-      $("dvNote").innerHTML = `NGA doesn't offer an open-access image of this work, so it isn't shown here. The outline${d[10].length > 1 ? "s show" : " shows"} where the dog${d[10].length > 1 ? "s are" : " is"} in the picture; see it on nga.gov.`;
+      $("dvNote").innerHTML = `No image of this work is available here. The outline${d[10].length > 1 ? "s show" : " shows"} where the dog${d[10].length > 1 ? "s are" : " is"} in the picture; see it on nga.gov.`;
       $("dvNext").hidden = true;
     } else {
       $("dvWhole").hidden = false; $("dvLoad").classList.add("on"); img.classList.remove("on");
@@ -148,7 +149,7 @@
         setTimeout(() => { if (t === token) frame(0, {first: true}); }, reduce.matches ? 0 : 650);
       };
       img.onerror = () => { if (t === token) { $("dvLoad").classList.remove("on"); $("dvNote").textContent = "The image could not be loaded from NGA."; } };
-      img.src = `${IIIF}${d[9]}/full/!1200,1200/0/default.jpg`;
+      img.src = `${IIIF}${d[9]}/full/!${MAXPX},${MAXPX}/0/default.jpg`;
       $("dvNote").textContent = "Sniffing out the dog…"; $("dvNext").hidden = true;
     }
     setTimeout(() => root.querySelector(".dv-x").focus(), 50);
