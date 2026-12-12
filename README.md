@@ -1,6 +1,6 @@
 # Dogs in NGA Art
 
-An interactive beeswarm timeline of 2,359 National Gallery of Art works that show a dog.
+An interactive beeswarm timeline of 2,595 National Gallery of Art works that show a dog.
 Each circle is a work, placed at the middle of its date range, sized by how much of the
 picture the largest dog covers, and colored by classification.
 
